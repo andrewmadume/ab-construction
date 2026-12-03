@@ -1,0 +1,7 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+const photos={hero:'photo-1486406146926-c627a92ad1ab',residential:'photo-1600585154340-be6161a56a0c',commercial:'photo-1497366754035-f200968a6e72',industrial:'photo-1581094794329-c8112a89af12',roads:'photo-1519501025264-65ba15a82390',bridge:'photo-1513828583688-c52646db42da',civil:'photo-1504307651254-35680f356dfd',team:'photo-1503387762-592deb58ef4e'};
+await mkdir(new URL('../public/images/',import.meta.url),{recursive:true});
+await Promise.all(Object.entries(photos).map(async([name,id])=>{const url=`https://images.unsplash.com/${id}?auto=format&fit=crop&w=${name==='hero'?2000:1000}&q=85`;const res=await fetch(url);if(!res.ok)throw new Error(`${name}: ${res.status}`);await writeFile(new URL(`../public/images/${name}.jpg`,import.meta.url),Buffer.from(await res.arrayBuffer()));console.log(`${name}: downloaded`)}));
+await mkdir(new URL('../public/fonts/',import.meta.url),{recursive:true});
+const css=await fetch('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap',{headers:{'User-Agent':'Mozilla/5.0'}}).then(r=>r.text());const font=css.match(/url\((https:[^)]+)\)/)?.[1];if(!font)throw new Error('Font source not found');const res=await fetch(font);await writeFile(new URL('../public/fonts/manrope.woff2',import.meta.url),Buffer.from(await res.arrayBuffer()));
+const license=await fetch('https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt').then(r=>r.text());await writeFile(new URL('../public/fonts/OFL.txt',import.meta.url),license);
